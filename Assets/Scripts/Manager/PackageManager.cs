@@ -14,6 +14,7 @@ public class PackageManager : MonoBehaviour
     [Header("Side Menu")]
     [SerializeField] private Button colpisButton;
     [SerializeField] private Button eggButton;
+    [SerializeField] private Button ramenButton;
 
     [Header("Delivery")]
     [SerializeField] private DeliveryHandPopup deliveryHandPopup;
@@ -40,11 +41,14 @@ public class PackageManager : MonoBehaviour
 
     private RectTransform colpisRect;
     private RectTransform eggRect;
+    private RectTransform ramenRect;
 
 
     private bool foodPacked;
     private bool colpisPacked;
     private bool eggPacked;
+    private bool ramenPacked;
+    private bool ramenEnabled;
 
     private bool bagPacked;
     private bool readyForDelivery;
@@ -97,6 +101,16 @@ public class PackageManager : MonoBehaviour
 
         statusText.text =
             "음식을 포장 용기에 넣으세요";
+
+        ramenEnabled = GameProgress.Round >= 2;
+        ramenButton.gameObject.SetActive(ramenEnabled);
+
+    if (ramenEnabled)
+    {
+        ramenRect = ramenButton.GetComponent<RectTransform>();
+        ramenButton.interactable = true;
+        ramenButton.image.raycastTarget = true;
+    }
     }
 
     private void UpdateSauceImage()
@@ -256,6 +270,20 @@ public class PackageManager : MonoBehaviour
         );
     }
 
+    public void PutRamenIntoContainer()
+{
+    if (!ramenEnabled || ramenPacked || isMoving)
+        return;
+
+    StartCoroutine(
+        MoveSideMenuRoutine(
+            ramenButton,
+            ramenRect,
+            "라면"
+        )
+    );
+}
+
 
     // ========================================
     // 사이드 메뉴 이동
@@ -351,6 +379,13 @@ public class PackageManager : MonoBehaviour
 
             GameData.HasSteamedEgg = true;
         }
+
+        if (itemName == "라면")
+    {
+        ramenPacked = true;
+
+        GameData.HasRamen = true;
+    }
 
 
         isMoving = false;
@@ -654,6 +689,11 @@ public class PackageManager : MonoBehaviour
             eggButton.gameObject
                 .SetActive(false);
         }
+
+        if (ramenPacked)
+    {
+        ramenButton.gameObject.SetActive(false);
+    }
 
 
         // ----------------------------------------

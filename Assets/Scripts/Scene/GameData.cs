@@ -58,6 +58,7 @@ public static class GameData
 
     public static bool HasColpis = false;
     public static bool HasSteamedEgg = false;
+    public static bool HasRamen = false;
 
 
     // ========================================
