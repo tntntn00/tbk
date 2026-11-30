@@ -70,7 +70,7 @@ string GetScoreText(int index)
 {
     ReviewRecord record = ReviewHistory.Records[index];
 
-    if (record.status == "주문 취소")
+    if (record.status != "정상처리")
         return "0/5점";
 
     ReviewResult result = reviewEvaluator.Evaluate(record);
@@ -81,7 +81,7 @@ string GetScoreText(int index)
 {
     ReviewRecord record = ReviewHistory.Records[index];
 
-    if (record.status == "주문 취소")
+    if (record.status != "정상처리")
         return 0;
 
     return reviewEvaluator.Evaluate(record).stars;

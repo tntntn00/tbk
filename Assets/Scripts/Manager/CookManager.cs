@@ -49,6 +49,8 @@ public class CookManager : MonoBehaviour
 
     [Header("Heat Settings")]
     [SerializeField] private float markerSpeed = 280f;
+    [SerializeField] private float round2SpeedMultiplier = 1.5f;   // 2라운드부터 1.5배
+    private float currentMarkerSpeed;
 
     [Range(0.1f, 0.8f)]
     [SerializeField] private float perfectZoneRatio = 0.30f;
@@ -95,6 +97,13 @@ public class CookManager : MonoBehaviour
 
     private void Start()
     {
+
+        currentMarkerSpeed = markerSpeed;
+
+    if (GameProgress.Round >= 2)
+    {
+     currentMarkerSpeed = markerSpeed * round2SpeedMultiplier;
+    }
         SaveOriginalButtonColors();
 
         cookingSlider.minValue = 0f;
@@ -380,7 +389,7 @@ public class CookManager : MonoBehaviour
             heatMarker.anchoredPosition;
 
         position.y +=
-            markerSpeed *
+            currentMarkerSpeed *
             markerDirection *
             Time.deltaTime;
 
@@ -456,7 +465,18 @@ public class CookManager : MonoBehaviour
             potStatusText.text = "Overcooked";
         }
 
-        StartCoroutine(FinishCookingRoutine());
+    bool shouldDiscard =
+        GameProgress.Round >= 3 &&
+        GameData.HeatResult != "Perfect";
+
+    if (shouldDiscard)
+{
+    StartCoroutine(DiscardRoutine());
+}
+    else
+{
+    StartCoroutine(FinishCookingRoutine());
+}
     }
 
     private IEnumerator FinishCookingRoutine()
@@ -489,6 +509,30 @@ public class CookManager : MonoBehaviour
         nextButton.gameObject.SetActive(true); 
 
     }
+
+    private IEnumerator DiscardRoutine()
+{
+    statusText.text = "주문이 폐기 처리됩니다";
+
+    yield return new WaitForSeconds(1.5f);
+
+    if (OrderManager.Instance != null)
+    {
+        BillData bill =
+            OrderManager.Instance.CompleteCurrentOrder();
+
+        ReviewHistory.AddDiscardedOrder(bill);
+    }
+
+    if (ReviewHistory.Records.Count >= 5)
+    {
+        SceneManager.LoadScene("MoneyScene");
+    }
+    else
+    {
+        SceneManager.LoadScene("MainScene");
+    }
+}
 
     private void SaveRecipeToGameData()
     {

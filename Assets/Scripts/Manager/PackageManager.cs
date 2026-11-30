@@ -381,11 +381,11 @@ public class PackageManager : MonoBehaviour
         }
 
         if (itemName == "라면")
-    {
+        {
         ramenPacked = true;
 
         GameData.HasRamen = true;
-    }
+        }
 
 
         isMoving = false;
@@ -443,6 +443,8 @@ public class PackageManager : MonoBehaviour
 
         colpisButton.interactable = false;
         eggButton.interactable = false;
+        if (ramenEnabled)
+            ramenButton.interactable = false;
 
 
         statusText.text =
@@ -467,6 +469,11 @@ public class PackageManager : MonoBehaviour
 
         Vector2 eggStartPosition =
             eggRect.position;
+
+        Vector2 ramenStartPosition = Vector2.zero;
+
+        if (ramenEnabled)
+            ramenStartPosition = ramenRect.position;
 
 
         Vector3 boxStartScale =
@@ -526,6 +533,16 @@ public class PackageManager : MonoBehaviour
                     );
             }
 
+        if (ramenPacked)
+        {
+            ramenRect.position =
+                Vector2.Lerp(
+                    ramenStartPosition,
+                    targetPosition,
+                    t
+                    );
+        }
+
 
             boxRect.localScale =
                 Vector3.Lerp(
@@ -558,6 +575,11 @@ public class PackageManager : MonoBehaviour
         {
             eggRect.position =
                 targetPosition;
+        }
+
+        if (ramenPacked)
+        {
+            ramenRect.position = targetPosition;
         }
 
 

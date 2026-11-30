@@ -163,4 +163,18 @@ public static class ReviewHistory
 
     Records.Add(record);
 }
+
+    public static void AddDiscardedOrder(BillData bill)
+{
+    if (bill == null)
+        return;
+
+    ReviewRecord record = new ReviewRecord();
+
+    record.day = GameData.CurrentDay;
+    record.orderNumber = bill.orderNumber;
+    record.status = "폐기 처리";
+
+    Records.Add(record);
+}
 }
