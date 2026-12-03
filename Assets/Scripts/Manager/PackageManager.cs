@@ -796,7 +796,7 @@ public class PackageManager : MonoBehaviour
         // MainScene 복귀
         // ----------------------------------------
 
-        if (ReviewHistory.Records.Count >= 5)
+        if (ReviewHistory.Records.Count >= OrderManager.Instance.MaxOrdersThisRound)
 {
     SceneManager.LoadScene("MoneyScene");
 }

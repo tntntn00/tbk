@@ -15,6 +15,8 @@ public class OrderManager : MonoBehaviour
     [SerializeField] private int maxOrdersPerDay = 5;
     [SerializeField] private float orderSpawnInterval = 8f;
     [SerializeField] private float orderTimeLimit = 60f;
+    [Header("Round 4 Settings")]
+    [SerializeField] private int round4ExtraOrders = 2;
 
     [Header("Bill Spacing")]
     [SerializeField] private float billSpacingX = 300f;
@@ -85,6 +87,14 @@ public class OrderManager : MonoBehaviour
     isPaused = false;
     hasBillStartPosition = false;
     }
+    public int MaxOrdersThisRound
+    {
+        get
+        {
+            int extra = GameProgress.Round >= 4 ? round4ExtraOrders : 0;
+            return maxOrdersPerDay + extra;
+        }
+    }
     public void StartOrderSystem()
     {
         if (orderSystemStarted)
@@ -122,13 +132,13 @@ public class OrderManager : MonoBehaviour
 
     private IEnumerator SpawnOrdersRoutine()
     {
-        while (createdOrderCount < maxOrdersPerDay)
+        while (createdOrderCount < MaxOrdersThisRound)
         {
             CreateRandomBill();
 
             createdOrderCount++;
 
-            if (createdOrderCount >= maxOrdersPerDay)
+            if (createdOrderCount >= MaxOrdersThisRound)
                 break;
 
             yield return new WaitForSeconds(
@@ -354,7 +364,7 @@ public class OrderManager : MonoBehaviour
 
         RepositionBills();
 
-        if (ReviewHistory.Records.Count >= 5)
+        if (ReviewHistory.Records.Count >= MaxOrdersThisRound)
         {
             UnityEngine.SceneManagement.SceneManager.LoadScene("MoneyScene");
         }
@@ -477,7 +487,7 @@ public class OrderManager : MonoBehaviour
 
     RepositionBills();
 
-    if (ReviewHistory.Records.Count >= 5)
+    if (ReviewHistory.Records.Count >= MaxOrdersThisRound)
 {
     UnityEngine.SceneManagement.SceneManager.LoadScene("MoneyScene");
 }

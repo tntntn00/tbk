@@ -524,7 +524,7 @@ public class CookManager : MonoBehaviour
         ReviewHistory.AddDiscardedOrder(bill);
     }
 
-    if (ReviewHistory.Records.Count >= 5)
+    if (ReviewHistory.Records.Count >= OrderManager.Instance.MaxOrdersThisRound)
     {
         SceneManager.LoadScene("MoneyScene");
     }

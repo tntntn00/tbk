@@ -10,6 +10,7 @@ public class SettlementUI : MonoBehaviour
     [SerializeField] private TMP_Text Thirdscore;
     [SerializeField] private TMP_Text Forthscore;
     [SerializeField] private TMP_Text Fifthscore;
+    [SerializeField] private TMP_Text Sixthscore;
 
     [Header("condition")]
     [SerializeField] private TMP_Text Firstcondition;
@@ -17,6 +18,7 @@ public class SettlementUI : MonoBehaviour
     [SerializeField] private TMP_Text Thirdcondition;
     [SerializeField] private TMP_Text Forthcondition;
     [SerializeField] private TMP_Text Fifthcondition;
+    [SerializeField] private TMP_Text Sixthcondition;
 
     [SerializeField] private ReviewEvaluator reviewEvaluator;
 
@@ -45,9 +47,22 @@ public class SettlementUI : MonoBehaviour
     Thirdcondition.text = ReviewHistory.Records[2].status;
     Forthcondition.text = ReviewHistory.Records[3].status;
     Fifthcondition.text = ReviewHistory.Records[4].status;
+    
+    int count = ReviewHistory.Records.Count;
 
-    int roundSum = GetStars(0) + GetStars(1) + GetStars(2) + GetStars(3) + GetStars(4);
-GameProgress.RoundScores[GameProgress.Round - 1] = roundSum;  // 이번 라운드 점수 저장
+    Sixthscore.gameObject.SetActive(count >= 6);
+    Sixthcondition.gameObject.SetActive(count >= 6);
+
+    if (count >= 6)
+    {
+        Sixthscore.text = GetScoreText(5);
+        Sixthcondition.text = ReviewHistory.Records[5].status;
+    }
+
+    int roundSum = 0;
+    for (int i = 0; i < count; i++)
+        roundSum += GetStars(i);
+    GameProgress.RoundScores[GameProgress.Round - 1] = roundSum;  // 이번 라운드 점수 저장
 
 Round1Total.text = RoundText(0);
 Round2Total.text = RoundText(1);
@@ -57,7 +72,7 @@ Round4Total.text = RoundText(3);
 int total = 0;
 foreach (int s in GameProgress.RoundScores)
     if (s >= 0) total += s;
-TotalScore.text = total + "/100점";
+TotalScore.text = total + "/105점";
 
     if (GameProgress.Round >= 4)
     {
@@ -90,7 +105,8 @@ string GetScoreText(int index)
     string RoundText(int index)
 {
     int s = GameProgress.RoundScores[index];
-    return s < 0 ? "-" : s + "/25점";
+    int max = (index == 3) ? 30 : 25;
+    return s < 0 ? "-" : s + "/" + max + "점";
 }
 
     public void OnNextRoundButton()
